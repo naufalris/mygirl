@@ -1,0 +1,150 @@
+document.getElementById("loveIn").onclick = function() {
+      if(fungsiAwal==0){
+        audio.loop = true; //
+        audio.play();
+        loveIn.style="transition:all .8s ease;transform:scale(15);opacity:0";
+        ftAwal.style="opacity:0";
+        wallpaper.style="transform: scale(1);";
+        ket.style="display:none";
+        fungsiAwal=1;setTimeout(initengahan,300);setTimeout(bqmuncul,600)
+      }
+    }
+   
+let thisgeser = 1;
+let iden = 1;
+let totalPesan = 5;
+let pesanAkhir1 = inip[iden];
+let typeitInstance = null;
+
+let skipLocked = false;
+
+document.getElementById("skipbtn").onclick = function () {
+  if (skipLocked) return;
+  skipLocked = true;
+  setTimeout(() => { skipLocked = false }, 250); // Anti spam klik cepat
+
+  // Jika TypeIt sedang mengetik, hentikan dan langsung tampilkan kalimat lengkap
+  if (typeitInstance) {
+    try {
+      typeitInstance.destroy();
+      kalimat.innerHTML = pesanAkhir1; // Tampilkan teks lengkap dari slide aktif
+      typeitInstance = null;
+    } catch (e) {
+      console.warn("Gagal menghentikan TypeIt:", e);
+    }
+    return; // Stop di sini, tunggu klik berikutnya untuk pindah slide
+  }
+
+  // Cek apakah masih dalam jumlah total slide
+  if (thisgeser <= totalPesan) {
+    // Ganti wallpaper & teks baru
+    if (inip[thisgeser] && iniwp[thisgeser]) {
+      wallpaper.src = iniwp[thisgeser];
+      wallpaper.style.transform = (thisgeser % 2 === 0) ? "scale(1.2)" : "scale(1)";
+      kalimat.innerHTML = ""; // Kosongkan dulu, nanti diisi TypeIt
+    }
+
+    iden = thisgeser;
+    pesanAkhir1 = inip[iden];
+    thisgeser++;
+    aktigeser = 0;
+
+    // Mulai TypeIt teks baru
+    typeitInstance = new TypeIt("#kalimat", {
+      strings: ["" + pesanAkhir1],
+      startDelay: 10,
+      speed: 30,
+      cursor: true,
+      afterComplete: function () {
+        kalimat.innerHTML = pesanAkhir1;
+        typeitInstance = null;
+        munculkembali(); // lanjut ke aksi selanjutnya
+      }
+    }).go();
+
+    // Sembunyikan tombol jika sudah akhir
+    if (thisgeser > totalPesan) {
+      document.getElementById("skipbtn").style.display = "none";
+      setTimeout(mulaiketikA, 500);
+    }
+  }
+};
+   
+aktigeser=0;thisgeser=1;
+document.getElementById("bq").onclick = function() {
+  if(aktigeser==1){
+    setTimeout(kalimatakhir,400);hsementara();
+  }
+}
+
+  function hsementara(){
+    ketlanjut.style="position:relative;";
+    thisgeser+=1;aktigeser=0;
+  }
+  
+  function munculkembali(){
+    if(thisgeser<totalPesan){
+      ketlanjut.style="position:relative;opacity:.8";
+      aktigeser=1;
+      iden += 1;
+      pesanAkhir1 = inip[iden];
+    }
+    if(thisgeser==totalPesan){setTimeout(mulaiketikA,500);}
+  }
+  
+  function aksiakhir(){
+    setTimeout(bqmuncul,400);
+  }
+  
+  function initengahan(){
+    ftAwal.style="display:none";loveIn.style="display:none";ket.style="display:none";
+    Content.style = "opacity:1;margin-top:7vh";
+  }
+  
+  function bqmuncul(){bq.style = "position:relative;opacity:1;visibility:visible;margin-top:15vh;transform: scale(1);";setTimeout(kalimatakhir,200);}
+  
+  function tombol(){Tombol.style="opacity:1;transform: scale(1);";fungsi=1;}
+  document.getElementById("By").onclick = function() {
+    if(fungsi==1){Tombol.style="";menuju();fungsi=0;} 
+  }
+ 
+  var i = 1;function defwp(){wallpaper.style="transform: scale(1)";}
+  function kalimatakhir(){
+  	if(iden>1){
+          if(iden%2==0){wallpaper.style="transform: scale(1.5)";} else {wallpaper.style="transform: scale(1)";}
+          wallpaper.src = iniwp[iden];
+      }
+      kalimat.innerHTML="";
+  	new TypeIt("#kalimat", {
+      strings: ["" + pesanAkhir1], startDelay: 10, speed: 20, cursor: true,
+      afterComplete: function(){
+         kalimat.innerHTML = pesanAkhir1;
+         munculkembali();
+      },}).go();
+  }
+
+  function mulaiketikA(){
+  setInterval(berjatuhan,250);
+  pesanAkhir.style="position:relative;opacity:1;visibility:visible;transform: scale(1)";
+  new TypeIt("#pesanAkhir", {
+  strings: ["" + pesanAkhir3], startDelay: 100, speed: 20, cursor: false, deleteSpeed: 20, breakLines: false, waitUntilVisible: true, lifelike: true,
+  afterComplete: function(){
+  	 pesanAkhir.style.animation="rto .8s infinite alternate";
+       setTimeout(tombol,700);
+  },}).go();
+  }
+  
+  async function menuju(){
+  var { value: jawaban } = await swals.fire({
+    title: 'Isi Pesan Untukku &#128073;&#128072;', input: 'text', allowOutsideClick: false, showCancelButton: false,
+  });
+  if(jawaban && jawaban.length < 19){
+    window.jawaban = jawaban;
+    pesanwhatsapp = jawaban;
+    await swals.fire('OK!', 'Kirim jawabannya ke WhatsApp aku, ya!', 'success');
+    window.location = "https://wa.me/6283824012707?text=" + pesanwhatsapp;
+    tombol();
+  } else {
+    await swals.fire('Ups!', 'Jawaban tidak boleh kosong atau lebih dari 18 karakter, ya!');jawab();
+  }
+}
